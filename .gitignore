@@ -11,3 +11,4 @@ wheels/
 .DS_Store
 data/transactions.json
 tests/tmp_test.json
+tests/tmp/
