@@ -158,4 +158,4 @@ missing column / missing file / empty dataset (invalid data), and export with re
   (never the input file).
 
 ## Version assessed
-Commit: `TO BE FILLED IN AT THE END`
+Commit: `f246faa`
