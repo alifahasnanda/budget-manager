@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from budget_manager import services, storage
+from budget_manager import analysis, services, storage
 from budget_manager.validation import validate_row
 
 DATA_FILE = "data/transactions.json"
@@ -30,7 +30,33 @@ def build_parser() -> argparse.ArgumentParser:
 
     backup = commands.add_parser("backup", help="save a copy of all transactions")
     backup.add_argument("destination")
+
+    analyze = commands.add_parser("analyze", help="pandas reports for a CSV file")
+    analyze.add_argument("csv_path")
+    analyze.add_argument("--month", help="only this year-month, YYYY-MM")
+    analyze.add_argument("--category", help="only this category, e.g. food")
+
+    show_filter = commands.add_parser("filter", help="show valid transactions of a month and/or category")
+    show_filter.add_argument("csv_path")
+    show_filter.add_argument("--month", help="only this year-month, YYYY-MM")
+    show_filter.add_argument("--category", help="only this category, e.g. food")
+
+    export = commands.add_parser("export", help="save the reports of a CSV file as CSV files")
+    export.add_argument("csv_path")
+    export.add_argument("--month", help="only this year-month, YYYY-MM")
+    export.add_argument("--category", help="only this category, e.g. food")
+    export.add_argument("--out", default="results", help="folder for the report files")
     return parser
+
+
+def load_valid_rows(csv_path: str):
+    """Load a CSV file, print the invalid rows to stderr and return the valid rows."""
+    valid, invalid = analysis.split_valid_invalid(analysis.load_transactions(csv_path))
+    if len(invalid) > 0:
+        print(f"{len(invalid)} invalid row(s) skipped (the file was not changed):", file=sys.stderr)
+        for line, tx_id, reason in zip(invalid["line"], invalid["id"], invalid["reason"]):
+            print(f"  line {line} (id '{tx_id}'): {reason}", file=sys.stderr)
+    return valid, invalid
 
 
 def main() -> int:
@@ -78,6 +104,33 @@ def main() -> int:
         elif args.command == "backup":
             storage.backup(transactions, args.destination)
             print(f"Backup saved to {args.destination}")
+
+        elif args.command in ("analyze", "filter", "export"):
+            valid, invalid = load_valid_rows(args.csv_path)
+            view = analysis.filter_transactions(valid, args.month, args.category)
+            if len(view) == 0:
+                print("No valid transactions match this file and filter.")
+                return 1
+
+            if args.command == "filter":
+                print(view)
+                print(f"{len(view)} transaction(s)")
+
+            elif args.command == "analyze":
+                print("== Overview (per currency) ==")
+                print(analysis.overview(view))
+                print("\n== Monthly summary ==")
+                print(analysis.monthly_summary(view))
+                print("\n== Expense ranking and share ==")
+                print("(denominator = total expenses of the same currency)")
+                print(analysis.category_percentage(view))
+
+            elif args.command == "export":
+                reports = {"monthly_summary": analysis.monthly_summary(view),
+                           "category_ranking": analysis.category_percentage(view),
+                           "invalid_rows": invalid}
+                for path in storage.export_reports(reports, args.out, args.csv_path):
+                    print(f"Saved {path}")
 
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)

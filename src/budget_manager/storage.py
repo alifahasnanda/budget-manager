@@ -46,3 +46,21 @@ def backup(transactions: list, destination: str) -> None:
     """
     with open(destination, "x", encoding="utf-8") as output:
         json.dump([tx.to_dict() for tx in transactions], output, indent=2)
+
+
+def export_reports(reports: dict, folder: str, source: str) -> list:
+    """Write each report (name -> DataFrame) to folder/<name>.csv and return the paths.
+
+    Raises:
+        ValueError: If a report file would replace the original transaction file.
+    """
+    folder = Path(folder)
+    folder.mkdir(exist_ok=True)
+    written = []
+    for name, table in reports.items():
+        path = folder / f"{name}.csv"
+        if path.resolve() == Path(source).resolve():
+            raise ValueError(f"refusing to overwrite the original file '{source}'")
+        table.to_csv(path, index=False)
+        written.append(path)
+    return written
