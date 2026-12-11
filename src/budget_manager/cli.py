@@ -84,11 +84,17 @@ def main() -> int:
                 print(f"{tx.id} | {tx.date} | {tx.kind} | {tx.category} | {tx.amount:.2f} {tx.currency}")
 
         elif args.command == "summary":
-            s = services.summarize(transactions)
-            print(f"Transactions: {s['count']}")
-            print(f"Income: {s['income']:.2f}")
-            print(f"Expenses: {s['expenses']:.2f}")
-            print(f"Balance: {s['balance']:.2f}")
+            if len(transactions) == 0:
+                print("No transactions yet.")
+            currencies = []
+            for tx in transactions:
+                if tx.currency not in currencies:
+                    currencies.append(tx.currency)
+            for currency in sorted(currencies):
+                same_currency = [tx for tx in transactions if tx.currency == currency]
+                s = services.summarize(same_currency)
+                print(f"{currency}: {s['count']} transactions, income {s['income']:.2f}, "
+                      f"expenses {s['expenses']:.2f}, balance {s['balance']:.2f}")
 
         elif args.command == "import":
             new, errors = storage.load_csv(args.csv_path)
