@@ -1,0 +1,16 @@
+id,date,kind,category,amount,currency
+T301,2026-10-01,income,salary,1500,EUR
+T302,2026-10-03,expense,food,25,EUR
+T302,2026-10-04,expense,food,40,EUR
+T303,2026-02-30,expense,rent,700,EUR
+T304,2026/10/05,expense,food,12,EUR
+T305,2026-10-06,expense,food,abc,EUR
+T306,2026-10-07,expense,food,-5,EUR
+T307,2026-10-08,expense,food,0,EUR
+T308,2026-10-09,expense,food,inf,EUR
+T309,2026-10-10,expense,party,30,EUR
+T310,2026-10-11,gift,other,10,EUR
+T311,2026-10-12,expense,transport,8,EUROX
+T312,2026-10-13,expense,transport,8,
+,2026-10-14,expense,food,9,EUR
+T313,2026-10-15,expense,study,60,EUR
