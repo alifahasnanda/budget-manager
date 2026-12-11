@@ -6,7 +6,7 @@ from budget_manager.validation import validate_row
 def make_row() -> dict:
     """Return a valid row. Each test changes one field."""
     return {"id": "T1", "date": "2026-09-04", "kind": "expense",
-            "category": "food", "amount": "18.5"}
+            "category": "food", "amount": "18.5", "currency": "EUR"}
 
 
 # Test 1 (normal): a valid row becomes a Transaction

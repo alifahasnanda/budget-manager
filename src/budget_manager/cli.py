@@ -18,6 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
     add.add_argument("amount", help="a number greater than 0, e.g. 18.5")
     add.add_argument("--category", default="other", help="e.g. food, rent, salary")
     add.add_argument("--kind", default="expense", help="expense or income")
+    add.add_argument("--currency", default="EUR", help="3-letter code, e.g. EUR")
 
     show = commands.add_parser("list", help="list transactions")
     show.add_argument("--month", help="only this month, YYYY-MM")
@@ -41,7 +42,8 @@ def main() -> int:
         if args.command == "add":
             tx = validate_row({"id": services.next_id(transactions), "date": args.date,
                                "kind": args.kind, "category": args.category,
-                               "amount": args.amount})
+                               "amount": args.amount,
+                               "currency": args.currency})
             services.add_transaction(transactions, tx)
             storage.save(DATA_FILE, transactions)
             print(f"Added {tx.id}: {tx.kind} {tx.amount:.2f} {tx.currency} ({tx.category})")
