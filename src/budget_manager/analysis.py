@@ -35,4 +35,36 @@ def load_transactions(path: str) -> pd.DataFrame:
 
     if len(data) == 0:
         raise ValueError(f"'{path}' has no transactions (only the header row)")
-    return data    
+    return data
+
+
+def split_valid_invalid(data: pd.DataFrame) -> tuple:
+    """Check every row and return (valid, invalid) as two DataFrames.
+
+    valid has the six columns plus "line" (the line number in the CSV file).
+    invalid has "line", "id" and "reason". The input DataFrame is not changed.
+    Policy for duplicate ids: every row that shares an id is invalid,
+    because the program cannot know which one is correct.
+    """
+    checked = data.copy()
+    checked["duplicate_id"] = checked["id"].duplicated(keep=False) & (checked["id"] != "")
+
+    valid = []
+    invalid = []
+    for line_no, row in enumerate(checked.to_dict("records"), start=2):
+        if row["duplicate_id"]:
+            invalid.append({"line": line_no, "id": row["id"],
+                            "reason": f"duplicate id '{row['id']}': all rows with this id are rejected"})
+            continue
+        try:
+            record = validate_row(row).to_dict()
+        except ValueError as error:
+            invalid.append({"line": line_no, "id": row["id"], "reason": str(error)})
+            continue
+        record["line"] = line_no
+        valid.append(record)
+
+    valid = pd.DataFrame(valid, columns=["line"] + COLUMNS)
+    valid["date"] = pd.to_datetime(valid["date"], format="%Y-%m-%d")
+    invalid = pd.DataFrame(invalid, columns=["line", "id", "reason"])
+    return valid, invalid
